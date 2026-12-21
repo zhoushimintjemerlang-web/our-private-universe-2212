@@ -447,81 +447,35 @@
 }
 
 
-/* Responsive refinement: preserve the laptop layout; adapt only compact screens. */
+/* Fixed-layout mobile fit: preserve the laptop composition and scale the whole book uniformly. */
+#birthday-book .book {
+  width: 650px;
+  max-width: none;
+  flex: 0 0 650px;
+}
+#birthday-book .page-sticker {
+  width: 92px;
+}
 @media (max-width: 760px) {
-  html, body {
-    min-height: 100%;
-    height: auto;
-    overflow-x: hidden;
-  }
   #birthday-book {
     min-height: 100svh;
     height: auto;
+    width: 100%;
+    padding: 18px 0 26px;
     align-items: flex-start;
-    padding: 12px 8px 92px;
+    justify-content: center;
+    overflow: visible;
   }
   #birthday-book .book {
-    width: 100%;
-    max-width: 650px;
-    padding: 8px;
+    zoom: var(--book-scale, 1);
   }
-  #birthday-book .paper {
-    min-height: calc(100svh - 140px);
-    height: auto;
-    padding: 20px 14px;
-  }
-  #birthday-book .message-area {
-    min-height: 0;
-    padding: 34px 8px;
-  }
-  #birthday-book .message {
-    width: 100%;
-    max-width: 100%;
-    font-size: clamp(19px, 4.8vw, 23px);
-    line-height: 1.42;
-    overflow-wrap: anywhere;
-  }
-  #birthday-book .navigation {
-    flex-shrink: 0;
-    padding-top: 14px;
-    gap: 10px;
-  }
-  #birthday-book .navigation button {
-    min-width: 0;
-    width: 42%;
-    padding: 10px 8px;
-    font-size: 17px;
-  }
-  /* Keep all four stickers in the corners, clear of the central message. */
   #birthday-book .page-sticker {
-    width: 42px;
-    max-width: 11vw;
+    width: 92px !important;
   }
-  #birthday-book .sticker-top-left { top: 5%; left: 4%; }
-  #birthday-book .sticker-top-right { top: 5%; right: 4%; }
-  #birthday-book .sticker-bottom-left { bottom: 16%; left: 4%; }
-  #birthday-book .sticker-bottom-right { bottom: 16%; right: 4%; }
-  #birthday-book .page-number {
-    font-size: 15px;
-    letter-spacing: 1.5px;
-  }
-}
-@media (max-width: 760px) and (max-height: 760px) {
-  #birthday-book {
-    align-items: flex-start;
-    padding-top: 8px;
-    padding-bottom: 88px;
-  }
-  #birthday-book .paper { min-height: 0; }
-  #birthday-book .message-area {
-    padding-top: 30px;
-    padding-bottom: 30px;
-  }
-  #birthday-book .message {
-    font-size: clamp(18px, 4.5vw, 21px);
-    line-height: 1.38;
-  }
-  #birthday-book .page-sticker { width: 36px; }
+  #birthday-book .sticker-top-left { top: 8% !important; left: 5% !important; }
+  #birthday-book .sticker-top-right { top: 15% !important; right: 5% !important; }
+  #birthday-book .sticker-bottom-left { bottom: 22% !important; left: 7% !important; }
+  #birthday-book .sticker-bottom-right { bottom: 22% !important; right: 7% !important; }
 }
 
 </style>
@@ -738,6 +692,23 @@ function changePage(direction) {
 }
 document.getElementById("prev").addEventListener("click", () => changePage(-1));
 document.getElementById("next").addEventListener("click", () => changePage(1));
+</script>
+
+
+<script>
+(function () {
+  function fitFixedBook() {
+    var width = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    var scale = width <= 760 ? Math.min(1, Math.max(0.1, (width - 24) / 650)) : 1;
+    document.documentElement.style.setProperty('--book-scale', String(scale));
+  }
+  fitFixedBook();
+  window.addEventListener('resize', fitFixedBook, { passive: true });
+  window.addEventListener('orientationchange', fitFixedBook, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitFixedBook, { passive: true });
+  }
+})();
 </script>
 
 </body>
