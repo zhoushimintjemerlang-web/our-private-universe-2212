@@ -581,21 +581,21 @@
     align-items:center;
     justify-content:center;
     flex-wrap:nowrap;
-    gap:9px;
-    padding:9px;
+    gap:12px;
+    padding:10px;
     white-space:nowrap;
   }
   .music-controls button{
-    width:48px;
-    height:48px;
-    flex:0 0 48px;
-    font-size:21px;
+    width:58px;
+    height:58px;
+    flex:0 0 58px;
+    font-size:25px;
   }
   .music-controls button.nav-control{
-    width:52px;
-    flex-basis:52px;
+    width:60px;
+    flex-basis:60px;
     border-radius:999px;
-    font-size:23px;
+    font-size:27px;
   }
 }
 </style>
@@ -780,7 +780,7 @@ document.getElementById("next").addEventListener("click", () => changePage(1));
         var topGap = Math.max(14, (height - rect.height - toolbarHeight - 18) / 2);
         book.style.marginTop = Math.round(topGap) + 'px';
         rect = book.getBoundingClientRect();
-        controls.style.top = Math.round(rect.bottom + 12) + 'px';
+        controls.style.top = Math.round(rect.bottom + 68) + 'px';
       } else {
         /* Restore the original desktop layout and button labels. */
         if (prev.parentElement !== nav) nav.insertBefore(prev, next);
