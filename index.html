@@ -556,15 +556,47 @@
 .music-controls button{width:40px;height:40px;border:1px solid #d8bd7d;border-radius:50%;background:#493326;color:#f7e7bd;font:700 18px Georgia,serif;cursor:pointer}
 .music-controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:760px){
+  #birthday-book {
+    min-height:100svh;
+    height:auto;
+    padding:0 0 18px;
+    align-items:flex-start;
+    justify-content:flex-start;
+  }
+  #birthday-book .book {
+    margin-left:auto;
+    margin-right:auto;
+  }
+  #birthday-book .navigation.mobile-navigation-hidden {
+    display:none !important;
+  }
   .music-controls{
+    position:absolute;
     left:50%;
     right:auto;
     bottom:auto;
+    top:0;
     transform:translateX(-50%);
-    gap:8px;
-    padding:7px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:nowrap;
+    gap:9px;
+    padding:9px;
+    white-space:nowrap;
   }
-  .music-controls button{width:38px;height:38px}
+  .music-controls button{
+    width:48px;
+    height:48px;
+    flex:0 0 48px;
+    font-size:21px;
+  }
+  .music-controls button.nav-control{
+    width:52px;
+    flex-basis:52px;
+    border-radius:999px;
+    font-size:23px;
+  }
 }
 </style>
 
@@ -709,17 +741,64 @@ document.getElementById("next").addEventListener("click", () => changePage(1));
 (function () {
   function fitFixedBook() {
     var width = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-    var scale = width <= 760 ? Math.min(1, Math.max(0.1, (width - 24) / 650)) : 1;
+    var height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var mobile = width <= 760;
+    var scale = mobile ? Math.min(1, Math.max(0.1, (width - 24) / 650)) : 1;
     document.documentElement.style.setProperty('--book-scale', String(scale));
 
     var controls = document.getElementById('musicControls');
     var book = document.querySelector('#birthday-book .book');
-    if (controls && book) {
-      if (width <= 760) {
+    var birthdayBook = document.getElementById('birthday-book');
+    var nav = document.querySelector('#birthday-book .navigation');
+    var prev = document.getElementById('prev');
+    var next = document.getElementById('next');
+    var playPause = document.getElementById('musicPlayPause');
+    var mute = document.getElementById('musicMute');
+
+    if (controls && book && nav && prev && next && playPause && mute) {
+      if (mobile) {
+        /* Put all four controls in one centered toolbar, in the requested order. */
+        controls.style.position = 'absolute';
+        controls.style.top = '0px';
+        controls.style.left = '50%';
+        controls.style.right = 'auto';
+        controls.style.bottom = 'auto';
+        controls.style.transform = 'translateX(-50%)';
+
+        prev.classList.add('nav-control');
+        next.classList.add('nav-control');
+        prev.textContent = '←';
+        next.textContent = '→';
+        if (prev.parentElement !== controls) controls.insertBefore(prev, controls.firstChild);
+        if (mute.parentElement !== controls) controls.appendChild(mute);
+        if (playPause.parentElement !== controls) controls.insertBefore(playPause, next);
+        if (next.parentElement !== controls) controls.appendChild(next);
+        nav.classList.add('mobile-navigation-hidden');
+
         var rect = book.getBoundingClientRect();
+        var toolbarHeight = controls.offsetHeight || 66;
+        var topGap = Math.max(14, (height - rect.height - toolbarHeight - 18) / 2);
+        book.style.marginTop = Math.round(topGap) + 'px';
+        rect = book.getBoundingClientRect();
         controls.style.top = Math.round(rect.bottom + 12) + 'px';
       } else {
+        /* Restore the original desktop layout and button labels. */
+        if (prev.parentElement !== nav) nav.insertBefore(prev, next);
+        if (next.parentElement !== nav) nav.appendChild(next);
+        if (playPause.parentElement !== controls) controls.appendChild(playPause);
+        if (mute.parentElement !== controls) controls.appendChild(mute);
+        prev.classList.remove('nav-control');
+        next.classList.remove('nav-control');
+        prev.textContent = '← Previous';
+        next.textContent = 'Next →';
+        nav.classList.remove('mobile-navigation-hidden');
+        book.style.marginTop = '';
+        controls.style.position = '';
+        controls.style.left = '';
+        controls.style.right = '';
+        controls.style.bottom = '';
         controls.style.top = '';
+        controls.style.transform = '';
       }
     }
   }
